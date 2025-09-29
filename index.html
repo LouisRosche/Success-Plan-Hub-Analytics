@@ -1,0 +1,644 @@
+import React, { useState, useEffect } from 'react';
+import { LineChart, Line, BarChart, Bar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, AreaChart, Area } from 'recharts';
+import { TrendingUp, Users, Target, Brain, Heart, AlertTriangle, CheckCircle, Calendar, Download, Filter } from 'lucide-react';
+
+// Main Analytics Dashboard
+const AnalyticsDashboard = () => {
+  const [timeRange, setTimeRange] = useState('week');
+  const [selectedGrade, setSelectedGrade] = useState('all');
+  const [selectedEFSkill, setSelectedEFSkill] = useState('all');
+  const [dashboardData, setDashboardData] = useState(null);
+
+  // Mock comprehensive data
+  const mockData = {
+    summary: {
+      totalStudents: 487,
+      activeGoals: 423,
+      avgCheckInRate: 87,
+      avgSuccessRate: 72,
+      studentsAtRisk: 23,
+      weekOverWeekImprovement: 12
+    },
+    efSkillsDistribution: [
+      { skill: 'Task Initiation', count: 145, successRate: 68 },
+      { skill: 'Time Management', count: 132, successRate: 71 },
+      { skill: 'Organization', count: 98, successRate: 75 },
+      { skill: 'Emotional Control', count: 87, successRate: 64 },
+      { skill: 'Planning', count: 76, successRate: 79 },
+      { skill: 'Metacognition', count: 54, successRate: 82 }
+    ],
+    checkInTrends: [
+      { date: 'Mon', onTrack: 287, obstacles: 98, offTrack: 38 },
+      { date: 'Tue', onTrack: 294, obstacles: 89, offTrack: 40 },
+      { date: 'Wed', onTrack: 278, obstacles: 102, offTrack: 43 },
+      { date: 'Thu', onTrack: 301, obstacles: 85, offTrack: 37 },
+      { date: 'Fri', onTrack: 312, obstacles: 78, offTrack: 33 }
+    ],
+    predictiveInsights: {
+      likelyToStruggle: [
+        { studentId: 'S123', name: 'Student A', riskScore: 85, factors: ['3 consecutive red check-ins', 'Missing assignments'] },
+        { studentId: 'S124', name: 'Student B', riskScore: 78, factors: ['Declining check-in rate', 'Low energy levels'] },
+        { studentId: 'S125', name: 'Student C', riskScore: 72, factors: ['Pattern of Monday struggles', 'Help requests'] }
+      ],
+      likelyToSucceed: [
+        { studentId: 'S126', name: 'Student D', confidenceScore: 92, factors: ['7-day streak', 'Improving grades'] },
+        { studentId: 'S127', name: 'Student E', confidenceScore: 88, factors: ['Consistent check-ins', 'Strong reflections'] }
+      ]
+    },
+    obstaclePatterns: [
+      { obstacle: 'Forgot materials/homework', frequency: 234, grade: '9th', time: 'Monday mornings' },
+      { obstacle: 'Too tired to focus', frequency: 189, grade: 'All', time: 'After school' },
+      { obstacle: 'Phone distractions', frequency: 167, grade: '10th', time: 'Evening' },
+      { obstacle: 'Didn\'t understand assignment', frequency: 143, grade: '9th', time: 'Various' },
+      { obstacle: 'Sports/activities conflict', frequency: 98, grade: '11th', time: 'Weekdays' }
+    ],
+    mentorEffectiveness: [
+      { mentor: 'Ms. Johnson', students: 15, avgResponseTime: 2.3, successRate: 81, engagementScore: 94 },
+      { mentor: 'Mr. Smith', students: 14, avgResponseTime: 3.1, successRate: 75, engagementScore: 88 },
+      { mentor: 'Ms. Garcia', students: 16, avgResponseTime: 1.8, successRate: 83, engagementScore: 96 },
+      { mentor: 'Mr. Wilson', students: 13, avgResponseTime: 2.7, successRate: 77, engagementScore: 91 }
+    ]
+  };
+
+  useEffect(() => {
+    // In production, fetch real data based on filters
+    setDashboardData(mockData);
+  }, [timeRange, selectedGrade, selectedEFSkill]);
+
+  return (
+    <div className="min-h-screen bg-gray-50 p-6">
+      {/* Header */}
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-gray-800 mb-2">
+          Success Plan Hub Analytics
+        </h1>
+        <p className="text-gray-600">
+          Real-time insights into student growth and program effectiveness
+        </p>
+      </div>
+
+      {/* Filters */}
+      <FilterBar 
+        timeRange={timeRange}
+        setTimeRange={setTimeRange}
+        selectedGrade={selectedGrade}
+        setSelectedGrade={setSelectedGrade}
+        selectedEFSkill={selectedEFSkill}
+        setSelectedEFSkill={setSelectedEFSkill}
+      />
+
+      {/* Key Metrics */}
+      <KeyMetricsRow data={mockData.summary} />
+
+      {/* Main Dashboard Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6 mt-6">
+        {/* Check-in Trends */}
+        <div className="lg:col-span-2">
+          <CheckInTrendsChart data={mockData.checkInTrends} />
+        </div>
+
+        {/* EF Skills Radar */}
+        <div>
+          <EFSkillsRadar data={mockData.efSkillsDistribution} />
+        </div>
+
+        {/* Predictive Insights */}
+        <div className="lg:col-span-2">
+          <PredictiveInsights data={mockData.predictiveInsights} />
+        </div>
+
+        {/* Obstacle Patterns */}
+        <div>
+          <ObstaclePatterns data={mockData.obstaclePatterns} />
+        </div>
+
+        {/* Mentor Effectiveness */}
+        <div className="lg:col-span-3">
+          <MentorEffectivenessTable data={mockData.mentorEffectiveness} />
+        </div>
+
+        {/* Goal Success by Type */}
+        <div>
+          <GoalSuccessByType />
+        </div>
+
+        {/* Engagement Heatmap */}
+        <div>
+          <EngagementHeatmap />
+        </div>
+
+        {/* Intervention Impact */}
+        <div>
+          <InterventionImpact />
+        </div>
+      </div>
+
+      {/* Export Options */}
+      <ExportOptions />
+    </div>
+  );
+};
+
+// Filter Bar Component
+const FilterBar = ({ timeRange, setTimeRange, selectedGrade, setSelectedGrade, selectedEFSkill, setSelectedEFSkill }) => {
+  return (
+    <div className="bg-white rounded-lg shadow p-4 mb-6">
+      <div className="flex flex-wrap items-center gap-4">
+        <div className="flex items-center gap-2">
+          <Calendar className="w-4 h-4 text-gray-500" />
+          <select 
+            value={timeRange} 
+            onChange={(e) => setTimeRange(e.target.value)}
+            className="px-3 py-1 border border-gray-200 rounded-md text-sm"
+          >
+            <option value="week">This Week</option>
+            <option value="month">This Month</option>
+            <option value="quarter">This Quarter</option>
+            <option value="year">This Year</option>
+          </select>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Users className="w-4 h-4 text-gray-500" />
+          <select 
+            value={selectedGrade} 
+            onChange={(e) => setSelectedGrade(e.target.value)}
+            className="px-3 py-1 border border-gray-200 rounded-md text-sm"
+          >
+            <option value="all">All Grades</option>
+            <option value="9">9th Grade</option>
+            <option value="10">10th Grade</option>
+            <option value="11">11th Grade</option>
+            <option value="12">12th Grade</option>
+          </select>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Brain className="w-4 h-4 text-gray-500" />
+          <select 
+            value={selectedEFSkill} 
+            onChange={(e) => setSelectedEFSkill(e.target.value)}
+            className="px-3 py-1 border border-gray-200 rounded-md text-sm"
+          >
+            <option value="all">All EF Skills</option>
+            <option value="task_initiation">Task Initiation</option>
+            <option value="time_management">Time Management</option>
+            <option value="organization">Organization</option>
+            <option value="emotional_control">Emotional Control</option>
+          </select>
+        </div>
+
+        <button className="ml-auto px-4 py-1 text-sm text-purple-600 hover:bg-purple-50 rounded-md transition">
+          <Filter className="w-4 h-4 inline mr-1" />
+          More Filters
+        </button>
+      </div>
+    </div>
+  );
+};
+
+// Key Metrics Row
+const KeyMetricsRow = ({ data }) => {
+  const metrics = [
+    { label: 'Active Students', value: data.totalStudents, change: '+8%', icon: Users, color: 'blue' },
+    { label: 'Check-in Rate', value: `${data.avgCheckInRate}%`, change: '+5%', icon: CheckCircle, color: 'green' },
+    { label: 'Success Rate', value: `${data.avgSuccessRate}%`, change: '+12%', icon: Target, color: 'purple' },
+    { label: 'At Risk', value: data.studentsAtRisk, change: '-3', icon: AlertTriangle, color: 'yellow' },
+  ];
+
+  return (
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+      {metrics.map((metric, index) => (
+        <div key={index} className="bg-white rounded-lg shadow p-6">
+          <div className="flex items-center justify-between mb-3">
+            <metric.icon className={`w-8 h-8 text-${metric.color}-500`} />
+            <span className={`text-sm font-medium ${
+              metric.change.startsWith('+') ? 'text-green-600' : 
+              metric.change.startsWith('-') && metric.label === 'At Risk' ? 'text-green-600' :
+              'text-red-600'
+            }`}>
+              {metric.change}
+            </span>
+          </div>
+          <div className="text-2xl font-bold text-gray-800">{metric.value}</div>
+          <div className="text-sm text-gray-600 mt-1">{metric.label}</div>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+// Check-in Trends Chart
+const CheckInTrendsChart = ({ data }) => {
+  return (
+    <div className="bg-white rounded-lg shadow p-6">
+      <h3 className="text-lg font-semibold text-gray-800 mb-4">
+        Weekly Check-in Sentiment Trends
+      </h3>
+      <ResponsiveContainer width="100%" height={300}>
+        <AreaChart data={data}>
+          <CartesianGrid strokeDasharray="3 3" />
+          <XAxis dataKey="date" />
+          <YAxis />
+          <Tooltip />
+          <Legend />
+          <Area type="monotone" dataKey="onTrack" stackId="1" stroke="#10b981" fill="#10b981" name="On Track" />
+          <Area type="monotone" dataKey="obstacles" stackId="1" stroke="#f59e0b" fill="#f59e0b" name="Some Obstacles" />
+          <Area type="monotone" dataKey="offTrack" stackId="1" stroke="#ef4444" fill="#ef4444" name="Off Track" />
+        </AreaChart>
+      </ResponsiveContainer>
+      <div className="mt-4 text-sm text-gray-600">
+        <TrendingUp className="w-4 h-4 inline mr-1 text-green-500" />
+        Positive trend: "On Track" check-ins increased by 8.3% this week
+      </div>
+    </div>
+  );
+};
+
+// EF Skills Radar Chart
+const EFSkillsRadar = ({ data }) => {
+  const radarData = data.map(item => ({
+    skill: item.skill.split(' ')[0], // Shorten for display
+    goals: item.count,
+    success: item.successRate
+  }));
+
+  return (
+    <div className="bg-white rounded-lg shadow p-6">
+      <h3 className="text-lg font-semibold text-gray-800 mb-4">
+        EF Skills Focus Areas
+      </h3>
+      <ResponsiveContainer width="100%" height={300}>
+        <RadarChart data={radarData}>
+          <PolarGrid />
+          <PolarAngleAxis dataKey="skill" />
+          <PolarRadiusAxis angle={90} domain={[0, 100]} />
+          <Radar name="Goal Count" dataKey="goals" stroke="#8b5cf6" fill="#8b5cf6" fillOpacity={0.3} />
+          <Radar name="Success Rate" dataKey="success" stroke="#10b981" fill="#10b981" fillOpacity={0.3} />
+          <Tooltip />
+        </RadarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+};
+
+// Predictive Insights
+const PredictiveInsights = ({ data }) => {
+  return (
+    <div className="bg-white rounded-lg shadow p-6">
+      <h3 className="text-lg font-semibold text-gray-800 mb-4">
+        <Brain className="w-5 h-5 inline mr-2" />
+        AI-Powered Predictions
+      </h3>
+      
+      <div className="grid md:grid-cols-2 gap-6">
+        {/* Students Likely to Need Support */}
+        <div>
+          <h4 className="text-sm font-semibold text-red-600 mb-3">
+            Early Warning: May Need Support
+          </h4>
+          <div className="space-y-3">
+            {data.likelyToStruggle.map((student) => (
+              <div key={student.studentId} className="border-l-4 border-red-400 pl-3">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <p className="font-medium text-gray-800">{student.name}</p>
+                    <p className="text-xs text-gray-600 mt-1">
+                      Risk Score: <span className="font-semibold text-red-600">{student.riskScore}%</span>
+                    </p>
+                    <div className="mt-1">
+                      {student.factors.map((factor, i) => (
+                        <span key={i} className="text-xs text-gray-500 block">• {factor}</span>
+                      ))}
+                    </div>
+                  </div>
+                  <button className="text-xs px-2 py-1 bg-red-100 text-red-700 rounded hover:bg-red-200">
+                    Intervene
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Students Likely to Succeed */}
+        <div>
+          <h4 className="text-sm font-semibold text-green-600 mb-3">
+            Momentum Building: Likely to Succeed
+          </h4>
+          <div className="space-y-3">
+            {data.likelyToSucceed.map((student) => (
+              <div key={student.studentId} className="border-l-4 border-green-400 pl-3">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <p className="font-medium text-gray-800">{student.name}</p>
+                    <p className="text-xs text-gray-600 mt-1">
+                      Confidence: <span className="font-semibold text-green-600">{student.confidenceScore}%</span>
+                    </p>
+                    <div className="mt-1">
+                      {student.factors.map((factor, i) => (
+                        <span key={i} className="text-xs text-gray-500 block">• {factor}</span>
+                      ))}
+                    </div>
+                  </div>
+                  <button className="text-xs px-2 py-1 bg-green-100 text-green-700 rounded hover:bg-green-200">
+                    Celebrate
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-4 p-3 bg-purple-50 rounded">
+        <p className="text-xs text-purple-700">
+          <strong>Accuracy:</strong> Our predictions have been 84% accurate over the past month. 
+          Early interventions show a 67% success rate in preventing goal failure.
+        </p>
+      </div>
+    </div>
+  );
+};
+
+// Obstacle Patterns Analysis
+const ObstaclePatterns = ({ data }) => {
+  return (
+    <div className="bg-white rounded-lg shadow p-6">
+      <h3 className="text-lg font-semibold text-gray-800 mb-4">
+        Common Obstacles
+      </h3>
+      <div className="space-y-3">
+        {data.slice(0, 5).map((obstacle, index) => (
+          <div key={index} className="flex items-center justify-between">
+            <div className="flex-1">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-medium text-gray-800">
+                  {obstacle.obstacle}
+                </span>
+                <span className="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded">
+                  {obstacle.frequency}
+                </span>
+              </div>
+              <div className="text-xs text-gray-500 mt-1">
+                Most common: {obstacle.grade} grade, {obstacle.time}
+              </div>
+              <div className="mt-1 h-2 bg-gray-200 rounded-full">
+                <div 
+                  className="h-full bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full"
+                  style={{ width: `${(obstacle.frequency / data[0].frequency) * 100}%` }}
+                />
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      
+      <div className="mt-4 p-3 bg-yellow-50 rounded">
+        <p className="text-xs text-yellow-800">
+          <strong>Insight:</strong> "Forgot materials" peaks on Mondays. 
+          Consider Sunday evening reminder system.
+        </p>
+      </div>
+    </div>
+  );
+};
+
+// Mentor Effectiveness Table
+const MentorEffectivenessTable = ({ data }) => {
+  return (
+    <div className="bg-white rounded-lg shadow p-6">
+      <h3 className="text-lg font-semibold text-gray-800 mb-4">
+        Mentor Performance Dashboard
+      </h3>
+      <div className="overflow-x-auto">
+        <table className="w-full">
+          <thead>
+            <tr className="text-left text-xs font-semibold text-gray-600 uppercase">
+              <th className="pb-3">Mentor</th>
+              <th className="pb-3">Students</th>
+              <th className="pb-3">Avg Response (hrs)</th>
+              <th className="pb-3">Success Rate</th>
+              <th className="pb-3">Engagement</th>
+              <th className="pb-3">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.map((mentor, index) => (
+              <tr key={index} className="border-t">
+                <td className="py-3 font-medium text-gray-800">{mentor.mentor}</td>
+                <td className="py-3 text-gray-600">{mentor.students}</td>
+                <td className="py-3">
+                  <span className={`font-medium ${
+                    mentor.avgResponseTime < 2 ? 'text-green-600' :
+                    mentor.avgResponseTime < 3 ? 'text-yellow-600' :
+                    'text-red-600'
+                  }`}>
+                    {mentor.avgResponseTime}
+                  </span>
+                </td>
+                <td className="py-3">
+                  <div className="flex items-center gap-2">
+                    <span className="font-medium">{mentor.successRate}%</span>
+                    <div className="w-16 h-2 bg-gray-200 rounded-full">
+                      <div 
+                        className="h-full bg-green-500 rounded-full"
+                        style={{ width: `${mentor.successRate}%` }}
+                      />
+                    </div>
+                  </div>
+                </td>
+                <td className="py-3">
+                  <span className="px-2 py-1 bg-purple-100 text-purple-700 text-xs rounded">
+                    {mentor.engagementScore}%
+                  </span>
+                </td>
+                <td className="py-3">
+                  {mentor.successRate >= 80 ? (
+                    <span className="text-green-600">⭐ Excellent</span>
+                  ) : mentor.successRate >= 70 ? (
+                    <span className="text-blue-600">✓ Good</span>
+                  ) : (
+                    <span className="text-yellow-600">→ Growing</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      
+      <div className="mt-4 flex justify-between items-center">
+        <p className="text-sm text-gray-600">
+          Average mentor response time: <strong>2.5 hours</strong>
+        </p>
+        <button className="text-sm text-purple-600 hover:text-purple-700">
+          View Detailed Reports →
+        </button>
+      </div>
+    </div>
+  );
+};
+
+// Goal Success by Type
+const GoalSuccessByType = () => {
+  const data = [
+    { type: 'Assignment Completion', success: 78, total: 145 },
+    { type: 'Grade Improvement', success: 65, total: 98 },
+    { type: 'Attendance', success: 82, total: 67 },
+    { type: 'Study Habits', success: 71, total: 89 },
+    { type: 'Organization', success: 74, total: 76 }
+  ];
+
+  return (
+    <div className="bg-white rounded-lg shadow p-6">
+      <h3 className="text-lg font-semibold text-gray-800 mb-4">
+        Goal Success by Type
+      </h3>
+      <ResponsiveContainer width="100%" height={250}>
+        <BarChart data={data} layout="vertical">
+          <CartesianGrid strokeDasharray="3 3" />
+          <XAxis type="number" domain={[0, 100]} />
+          <YAxis dataKey="type" type="category" width={100} />
+          <Tooltip />
+          <Bar dataKey="success" fill="#8b5cf6" name="Success Rate %" />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+};
+
+// Engagement Heatmap
+const EngagementHeatmap = () => {
+  const hours = ['6am', '8am', '10am', '12pm', '2pm', '4pm', '6pm', '8pm'];
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+  
+  const getIntensity = (day, hour) => {
+    // Mock data - in production, this would be real engagement data
+    const intensity = Math.random();
+    if (intensity > 0.7) return 'bg-green-500';
+    if (intensity > 0.4) return 'bg-green-300';
+    if (intensity > 0.2) return 'bg-green-200';
+    return 'bg-gray-100';
+  };
+
+  return (
+    <div className="bg-white rounded-lg shadow p-6">
+      <h3 className="text-lg font-semibold text-gray-800 mb-4">
+        Check-in Activity Heatmap
+      </h3>
+      <div className="space-y-2">
+        <div className="flex gap-2 text-xs text-gray-600">
+          <div className="w-12"></div>
+          {hours.map(hour => (
+            <div key={hour} className="flex-1 text-center">{hour}</div>
+          ))}
+        </div>
+        {days.map(day => (
+          <div key={day} className="flex gap-2 items-center">
+            <div className="w-12 text-xs text-gray-600">{day}</div>
+            {hours.map(hour => (
+              <div
+                key={`${day}-${hour}`}
+                className={`flex-1 h-8 rounded ${getIntensity(day, hour)}`}
+                title={`${day} ${hour}`}
+              />
+            ))}
+          </div>
+        ))}
+      </div>
+      <div className="mt-4 flex items-center gap-4 text-xs text-gray-600">
+        <span>Less Active</span>
+        <div className="flex gap-1">
+          <div className="w-4 h-4 bg-gray-100 rounded" />
+          <div className="w-4 h-4 bg-green-200 rounded" />
+          <div className="w-4 h-4 bg-green-300 rounded" />
+          <div className="w-4 h-4 bg-green-500 rounded" />
+        </div>
+        <span>More Active</span>
+      </div>
+    </div>
+  );
+};
+
+// Intervention Impact Analysis
+const InterventionImpact = () => {
+  const data = [
+    { intervention: 'Same-day Response', beforeSuccess: 45, afterSuccess: 78, improvement: 33 },
+    { intervention: 'Weekly Reflections', beforeSuccess: 52, afterSuccess: 71, improvement: 19 },
+    { intervention: 'Goal Templates', beforeSuccess: 48, afterSuccess: 65, improvement: 17 },
+    { intervention: 'Peer Support', beforeSuccess: 50, afterSuccess: 64, improvement: 14 }
+  ];
+
+  return (
+    <div className="bg-white rounded-lg shadow p-6">
+      <h3 className="text-lg font-semibold text-gray-800 mb-4">
+        Intervention Effectiveness
+      </h3>
+      <div className="space-y-4">
+        {data.map((item, index) => (
+          <div key={index}>
+            <div className="flex justify-between items-center mb-1">
+              <span className="text-sm font-medium text-gray-700">{item.intervention}</span>
+              <span className="text-sm font-bold text-green-600">+{item.improvement}%</span>
+            </div>
+            <div className="flex gap-2 items-center">
+              <div className="flex-1">
+                <div className="flex h-4 bg-gray-200 rounded overflow-hidden">
+                  <div 
+                    className="bg-red-400"
+                    style={{ width: `${item.beforeSuccess}%` }}
+                  />
+                  <div 
+                    className="bg-green-500"
+                    style={{ width: `${item.improvement}%` }}
+                  />
+                </div>
+              </div>
+              <span className="text-xs text-gray-600 w-12 text-right">
+                {item.afterSuccess}%
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+      
+      <div className="mt-4 p-3 bg-blue-50 rounded">
+        <p className="text-xs text-blue-800">
+          <strong>Key Finding:</strong> Mentors who respond within 24 hours see 33% higher goal achievement rates.
+        </p>
+      </div>
+    </div>
+  );
+};
+
+// Export Options
+const ExportOptions = () => {
+  return (
+    <div className="mt-8 bg-white rounded-lg shadow p-6">
+      <div className="flex justify-between items-center">
+        <div>
+          <h3 className="text-lg font-semibold text-gray-800">Export Analytics</h3>
+          <p className="text-sm text-gray-600 mt-1">
+            Generate reports for stakeholders or further analysis
+          </p>
+        </div>
+        <div className="flex gap-3">
+          <button className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition">
+            <Download className="w-4 h-4 inline mr-2" />
+            PDF Report
+          </button>
+          <button className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition">
+            <Download className="w-4 h-4 inline mr-2" />
+            Excel Data
+          </button>
+          <button className="px-4 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600 transition">
+            Schedule Weekly Report
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default AnalyticsDashboard;
